@@ -4,132 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All-in-One Media Converter</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <style>
-        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; color: #333; }
-        .container { max-width: 800px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h1 { text-align: center; color: #2c3e50; }
-        .section { border-bottom: 2px solid #eee; padding: 20px 0; }
-        label { display: block; margin: 10px 0 5px; font-weight: bold; }
-        input, select, button { width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px; border: 1px solid #ccc; }
-        button { background: #3498db; color: white; border: none; cursor: pointer; font-weight: bold; margin-top: 15px; }
-        button:hover { background: #2980b9; }
-        .status { margin-top: 10px; font-size: 0.9em; color: #666; }
-    </style>
+    <title>AI Image Uncrop & Expand</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<div class="container">
-    <h1>Media Studio</h1>
-
-    <div class="section">
-        <h2>1. Image Resizer & Converter</h2>
-        <input type="file" id="imageInput" multiple accept="image/*">
+    <div class="container">
+        <h1>AI Image Uncrop & Expand</h1>
+        <p>Upload an image to extend its borders effortlessly.</p>
         
-        <label>Resize To (Width x Height):</label>
-        <div style="display:flex; gap:10px;">
-            <input type="number" id="imgW" placeholder="Width (e.g. 3000)">
-            <input type="number" id="imgH" placeholder="Height (e.g. 3000)">
+        <input type="file" id="imageInput" accept="image/*">
+        <select id="aspectRatio">
+            <option value="1:1">Square (1:1)</option>
+            <option value="16:9">Widescreen (16:9)</option>
+            <option value="4:3">Standard (4:3)</option>
+        </select>
+        <button onclick="processImage()">Generate Expansion</button>
+
+        <div id="resultContainer">
+            <p id="status"></p>
+            <img id="outputImage" src="" alt="Your expanded image will appear here" style="display:none; max-width:100%;">
         </div>
-
-        <label>Format:</label>
-        <select id="imgFormat">
-            <option value="image/jpeg">JPG</option>
-            <option value="image/png">PNG</option>
-            <option value="image/webp">WEBP</option>
-        </select>
-
-        <button onclick="processImages()">Apply & Download Images</button>
-        <div id="imgStatus" class="status"></div>
     </div>
 
-    <div class="section">
-        <h2>2. Video Tools (Converter & Audio)</h2>
-        <p style="font-size: 12px; color: red;">Note: Large videos may take time to process in-browser.</p>
-        <input type="file" id="videoInput" accept="video/*">
-
-        <label>Target Resolution:</label>
-        <select id="vidRes">
-            <option value="original">Original Size</option>
-            <option value="3840x2160">4K (2160p)</option>
-            <option value="2560x1440">2K (1440p)</option>
-            <option value="1920x1080">Full HD (1080p)</option>
-            <option value="1280x720">HD (720p)</option>
-        </select>
-
-        <label>Target Format:</label>
-        <select id="vidFormat">
-            <option value="mp4">MP4</option>
-            <option value="mkv">MKV</option>
-            <option value="mov">MOV</option>
-            <option value="mp3">Audio Only (MP3)</option>
-        </select>
-
-        <button onclick="processVideo()">Convert & Download Video</button>
-        <div id="vidStatus" class="status"></div>
-    </div>
-</div>
-
-<script>
-    // --- IMAGE PROCESSING LOGIC ---
-    async function processImages() {
-        const files = document.getElementById('imageInput').files;
-        const width = document.getElementById('imgW').value;
-        const height = document.getElementById('imgH').value;
-        const format = document.getElementById('imgFormat').value;
-        const status = document.getElementById('imgStatus');
-
-        if (files.length === 0) return alert("Please select images");
-        status.innerText = "Processing...";
-
-        const zip = new JSZip();
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-
-        for (let i = 0; i < files.length; i++) {
-            const img = await createImageBitmap(files[i]);
-            canvas.width = width || img.width;
-            canvas.height = height || img.height;
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            
-            const blob = await new Promise(res => canvas.toBlob(res, format));
-            const ext = format.split('/')[1];
-            
-            if (files.length === 1) {
-                downloadBlob(blob, `resized-image.${ext}`);
-            } else {
-                zip.file(`image-${i+1}.${ext}`, blob);
-            }
-        }
-
-        if (files.length > 1) {
-            const content = await zip.generateAsync({type:"blob"});
-            downloadBlob(content, "images.zip");
-        }
-        status.innerText = "Done!";
-    }
-
-    // --- VIDEO PROCESSING LOGIC ---
-    async function processVideo() {
-        const status = document.getElementById('vidStatus');
-        status.innerText = "Video processing is complex for static sites. To make this fully functional, we use FFmpeg.wasm. Initializing...";
-        
-        // Due to browser security (SharedArrayBuffer), FFmpeg.wasm 
-        // requires special headers that GitHub Pages doesn't always allow 
-        // easily without a 'coi-serviceworker'. 
-        // For now, this is a placeholder alerting the user.
-        alert("Video conversion requires FFmpeg.wasm. Because GitHub Pages is static, you would need to add the 'coi-serviceworker' script to your repo to enable the high-speed memory needed for video encoding.");
-    }
-
-    function downloadBlob(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-    }
-</script>
-
+    <script src="script.js"></script>
 </body>
 </html>
